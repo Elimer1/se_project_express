@@ -1,6 +1,7 @@
-const ClothingItem = require("../models/clothingItems");
 const { DocumentNotFoundError, CastError, ValidationError } =
   require("mongoose").Error;
+
+const ClothingItem = require("../models/clothingItems");
 
 const createItem = (req, res) => {
   const owner = req.user._id;

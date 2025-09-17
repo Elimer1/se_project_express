@@ -1,6 +1,7 @@
-const User = require("../models/user");
 const { DocumentNotFoundError, CastError, ValidationError } =
   require("mongoose").Error;
+
+const User = require("../models/user");
 
 const getUsers = (req, res) => {
   User.find({})
