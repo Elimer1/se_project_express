@@ -5,7 +5,7 @@ const User = require("../models/user");
 
 const getUsers = (req, res) => {
   User.find({})
-    .then((users) => res.status(200).send(users))
+    .then((users) => res.status(200).send({ data: users }))
     .catch(() => {
       res.status(500).send({ message: "An error has occurred on the server." });
     });
@@ -15,7 +15,7 @@ const createUser = (req, res) => {
   const { name, avatar } = req.body;
 
   User.create({ name, avatar })
-    .then((user) => res.status(201).send(user))
+    .then((user) => res.status(201).send({ data: user }))
     .catch((err) => {
       if (err instanceof ValidationError) {
         return res.status(400).send({ message: err.message });

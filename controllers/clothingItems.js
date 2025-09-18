@@ -1,4 +1,5 @@
-const { DocumentNotFoundError, CastError, ValidationError } =require("mongoose").Error;
+const { DocumentNotFoundError, CastError, ValidationError } =
+  require("mongoose").Error;
 
 const ClothingItem = require("../models/clothingItems");
 
@@ -23,7 +24,7 @@ const createItem = (req, res) => {
 
 const getItems = (req, res) => {
   ClothingItem.find({})
-    .then((items) => res.status(200).send(items))
+    .then((items) => res.status(200).send({ data: items }))
     .catch(() => {
       res.status(500).send({ message: "An error has occurred on the server." });
     });
