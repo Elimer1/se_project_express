@@ -1,5 +1,4 @@
-const { DocumentNotFoundError, CastError, ValidationError } =
-  require("mongoose").Error;
+const { DocumentNotFoundError, CastError, ValidationError } =require("mongoose").Error;
 
 const ClothingItem = require("../models/clothingItems");
 
