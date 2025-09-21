@@ -1,7 +1,7 @@
 const router = require("express").Router();
 const clothingItemsRouter = require("./clothingItems");
 const usersRouter = require("./users");
-const { STATUS_CODES, ERROR_MESSAGES } = require("./utils/errors");
+const { STATUS_CODES, ERROR_MESSAGES } = require("../utils/errors");
 
 router.use("/users", usersRouter);
 router.use("/items", clothingItemsRouter);
