@@ -1,9 +1,22 @@
-# WTWR (What to Wear?): Back End
-The back-end project is focused on creating a server for the WTWR application. You’ll gain a deeper understanding of how to work with databases, set up security and testing, and deploy web applications on a remote machine. The eventual goal is to create a server with an API and user authorization.
+# WTWR (What to Wear?) Backend API
+
+This project is the backend API for the "What to Wear" application. It serves as the server-side component, providing API routes for managing user profiles and clothing items. The core functionality includes handling user data, storing and retrieving clothing items based on weather, and managing a "like" system.
+
+## Project Functionality
+
+- **User Management**: Allows users to create, read, and update their profiles.
+- **Clothing Items**: Provides an API to create, read, update, and delete clothing items.
+- **Likes**: Implements a system for users to "like" and "dislike" clothing items.
+
+## Technologies and Techniques Used
+
+- **Node.js**: The server-side JavaScript runtime environment.
+- **Express.js**: The web framework used to build the API.
+- **MongoDB**: The NoSQL database used for storing data.
+- **Mongoose**: The Object Data Modeling (ODM) library for MongoDB and Node.js.
+
 ## Running the Project
-`npm run start` — to launch the server 
+
+`npm run start` — to launch the server
 
 `npm run dev` — to launch the server with the hot reload feature
-
-### Testing
-Before committing your code, make sure you edit the file `sprint.txt` in the root folder. The file `sprint.txt` should contain the number of the sprint you're currently working on. For ex. 12

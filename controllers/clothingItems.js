@@ -2,6 +2,7 @@ const { DocumentNotFoundError, CastError, ValidationError } =
   require("mongoose").Error;
 
 const ClothingItem = require("../models/clothingItems");
+const { BAD_REQUEST, NOT_FOUND, DEFAULT } = require("../utils/constants");
 
 const createItem = (req, res) => {
   const owner = req.user._id;
@@ -9,24 +10,28 @@ const createItem = (req, res) => {
 
   ClothingItem.create({ name, weather, imageUrl, owner })
     .then((item) => {
-      res.status(201).send({ data: item });
+      res.status(STATUS_CODES.CREATED).send({ data: item });
     })
 
     .catch((e) => {
       if (e instanceof ValidationError) {
-        return res.status(400).send({ message: "Invalid data provided" });
+        return res
+          .status(STATUS_CODES.BAD_REQUEST)
+          .send({ message: ERROR_MESSAGES.BAD_REQUEST });
       }
       return res
-        .status(500)
-        .send({ message: "An error has occurred on the server." });
+        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
+        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
     });
 };
 
 const getItems = (req, res) => {
   ClothingItem.find({})
-    .then((items) => res.status(200).send({ data: items }))
+    .then((items) => res.send({ data: items }))
     .catch(() => {
-      res.status(500).send({ message: "An error has occurred on the server." });
+      res
+        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
+        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
     });
 };
 
@@ -36,19 +41,21 @@ const updateItem = (req, res) => {
 
   ClothingItem.findByIdAndUpdate(itemId, { $set: { imageUrl } }, { new: true })
     .orFail()
-    .then((item) => res.status(200).send({ data: item }))
+    .then((item) => res.send({ data: item }))
     .catch((e) => {
       if (e instanceof DocumentNotFoundError) {
         return res
-          .status(404)
-          .send({ message: "Requested resource not found" });
+          .status(STATUS_CODES.NOT_FOUND)
+          .send({ message: ERROR_MESSAGES.NOT_FOUND });
       }
       if (e instanceof CastError) {
-        return res.status(400).send({ message: "Invalid ID format." });
+        return res
+          .status(STATUS_CODES.BAD_REQUEST)
+          .send({ message: ERROR_MESSAGES.INVALID_ID });
       }
       return res
-        .status(500)
-        .send({ message: "An error has occurred on the server." });
+        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
+        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
     });
 };
 
@@ -58,20 +65,22 @@ const deleteItem = (req, res) => {
   ClothingItem.findByIdAndDelete(itemId)
     .orFail()
     .then(() => {
-      res.status(200).send({ message: "Item deleted." });
+      res.send({ message: "Item deleted." });
     })
     .catch((err) => {
       if (err instanceof DocumentNotFoundError) {
         return res
-          .status(404)
-          .send({ message: "Requested resource not found" });
+          .status(STATUS_CODES.NOT_FOUND)
+          .send({ message: ERROR_MESSAGES.NOT_FOUND });
       }
       if (err instanceof CastError) {
-        return res.status(400).send({ message: "Invalid ID format." });
+        return res
+          .status(STATUS_CODES.BAD_REQUEST)
+          .send({ message: ERROR_MESSAGES.INVALID_ID });
       }
       return res
-        .status(500)
-        .send({ message: "An error has occurred on the server." });
+        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
+        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
     });
 };
 
@@ -82,19 +91,21 @@ const likeItem = (req, res) => {
     { new: true }
   )
     .orFail()
-    .then((item) => res.status(200).send({ data: item }))
+    .then((item) => res.send({ data: item }))
     .catch((err) => {
       if (err instanceof DocumentNotFoundError) {
         return res
-          .status(404)
-          .send({ message: "Requested resource not found" });
+          .status(STATUS_CODES.NOT_FOUND)
+          .send({ message: ERROR_MESSAGES.NOT_FOUND });
       }
       if (err instanceof CastError) {
-        return res.status(400).send({ message: "Invalid ID format." });
+        return res
+          .status(STATUS_CODES.BAD_REQUEST)
+          .send({ message: ERROR_MESSAGES.INVALID_ID });
       }
       return res
-        .status(500)
-        .send({ message: "An error has occurred on the server." });
+        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
+        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
     });
 };
 
@@ -105,19 +116,21 @@ const dislikeItem = (req, res) => {
     { new: true }
   )
     .orFail()
-    .then((item) => res.status(200).send({ data: item }))
+    .then((item) => res.send({ data: item }))
     .catch((err) => {
       if (err instanceof DocumentNotFoundError) {
         return res
-          .status(404)
-          .send({ message: "Requested resource not found" });
+          .status(STATUS_CODES.NOT_FOUND)
+          .send({ message: ERROR_MESSAGES.NOT_FOUND });
       }
       if (err instanceof CastError) {
-        return res.status(400).send({ message: "Invalid ID format." });
+        return res
+          .status(STATUS_CODES.BAD_REQUEST)
+          .send({ message: ERROR_MESSAGES.INVALID_ID });
       }
       return res
-        .status(500)
-        .send({ message: "An error has occurred on the server." });
+        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
+        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
     });
 };
 
