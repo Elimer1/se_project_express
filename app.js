@@ -1,5 +1,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
+const cors = require("cors");
+
 const mainRouter = require("./routes/index");
 
 const app = express();
@@ -13,15 +15,8 @@ mongoose
   })
   .catch(console.error);
 
+app.use(cors());
 app.use(express.json());
-app.use((req, res, next) => {
-  req.user = {
-    _id: "68ca641157fc1261b088140b", // You'll paste the _id of your test user here
-  };
-  next();
-});
 app.use("/", mainRouter);
 
-app.listen(PORT, () => {
-  // console.log(`Server is running on port ${PORT}`);
-});
+app.listen(PORT);

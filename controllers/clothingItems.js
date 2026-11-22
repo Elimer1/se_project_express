@@ -62,10 +62,17 @@ const updateItem = (req, res) => {
 const deleteItem = (req, res) => {
   const { itemId } = req.params;
 
-  ClothingItem.findByIdAndDelete(itemId)
+  ClothingItem.findById(itemId)
     .orFail()
-    .then(() => {
-      res.send({ message: "Item deleted." });
+    .then((item) => {
+      if (item.owner.toString() !== req.user._id.toString()) {
+        return res.status(STATUS_CODES.FORBIDDEN).send({
+          message: "You cannot delete another user's item",
+        });
+      }
+      return ClothingItem.findByIdAndDelete(item._id).then(() => {
+        res.send({ message: "Item deleted" });
+      });
     })
     .catch((err) => {
       if (err instanceof DocumentNotFoundError) {

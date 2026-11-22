@@ -20,6 +20,13 @@ const getUsers = (req, res) => {
 const createUser = (req, res) => {
   const { name, avatar, email, password } = req.body;
 
+  if (typeof password !== "string" || password.length === 0) {
+    res.status(STATUS_CODES.BAD_REQUEST).send({
+      message: ERROR_MESSAGES.BAD_REQUEST,
+    });
+    return;
+  }
+
   bcrypt
     .hash(password, 10)
     .then((hashedPassword) =>
@@ -37,7 +44,9 @@ const createUser = (req, res) => {
           .send({ message: err.message });
       }
       if (err.code === 11000) {
-        return res.status(409).send({ message: "email already exists" });
+        return res
+          .status(STATUS_CODES.CONFLICT)
+          .send({ message: "email already exists" });
       }
       return res
         .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
@@ -45,10 +54,10 @@ const createUser = (req, res) => {
     });
 };
 
-const getUserById = (req, res) => {
-  const { userId } = req.params;
+const getCurrentUser = (req, res) => {
+  const { _id } = req.user;
 
-  User.findById(userId)
+  User.findById(_id)
     .orFail()
     .then((user) => res.send(user))
     .catch((err) => {
@@ -79,8 +88,10 @@ const login = (req, res) => {
       res.send({ token });
     })
     .catch((err) => {
-      if (err.statusCode === 401) {
-        return res.status(401).send({ message: err.message });
+      if (err.statusCode === STATUS_CODES.UNAUTHORIZED) {
+        return res
+          .status(STATUS_CODES.UNAUTHORIZED)
+          .send({ message: err.message });
       }
 
       return res
@@ -89,4 +100,42 @@ const login = (req, res) => {
     });
 };
 
-module.exports = { getUsers, createUser, getUserById, login };
+const updateCurrentUser = (req, res) => {
+  const { _id } = req.user;
+  const { name, avatar } = req.body;
+
+  User.findByIdAndUpdate(
+    _id,
+    { name, avatar },
+    { new: true, runValidators: true }
+  )
+    .orFail()
+    .then((updatedUser) => {
+      res.send(updatedUser);
+    })
+    .catch((err) => {
+      if (err instanceof DocumentNotFoundError) {
+        return res
+          .status(STATUS_CODES.NOT_FOUND)
+          .send({ message: ERROR_MESSAGES.NOT_FOUND });
+      }
+
+      if (err instanceof CastError || err instanceof ValidationError) {
+        return res
+          .status(STATUS_CODES.BAD_REQUEST)
+          .send({ message: ERROR_MESSAGES.BAD_REQUEST });
+      }
+
+      return res
+        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
+        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
+    });
+};
+
+module.exports = {
+  getUsers,
+  createUser,
+  getCurrentUser,
+  login,
+  updateCurrentUser,
+};

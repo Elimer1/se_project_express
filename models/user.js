@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const validator = require("validator");
 const bcrypt = require("bcryptjs");
+const { STATUS_CODES } = require("../utils/errors");
 
 const userSchema = new mongoose.Schema({
   name: {
@@ -46,13 +47,13 @@ userSchema.statics.findUserByCredentials = function findUserByCredentials(
     .then((user) => {
       if (!user) {
         const err = new Error("Incorrect email or password");
-        err.statusCode = 401;
+        err.statusCode = STATUS_CODES.UNAUTHORIZED;
         return Promise.reject(err);
       }
       return bcrypt.compare(password, user.password).then((isMatch) => {
         if (!isMatch) {
           const err = new Error("Incorrect email or password");
-          err.statusCode = 401;
+          err.statusCode = STATUS_CODES.UNAUTHORIZED;
           return Promise.reject(err);
         }
         return user;
