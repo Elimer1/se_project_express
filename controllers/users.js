@@ -1,5 +1,6 @@
 const { DocumentNotFoundError, CastError, ValidationError } =
   require("mongoose").Error;
+const bcrypt = require("bcryptjs");
 
 const User = require("../models/user");
 const { STATUS_CODES, ERROR_MESSAGES } = require("../utils/errors");
@@ -15,15 +16,26 @@ const getUsers = (req, res) => {
 };
 
 const createUser = (req, res) => {
-  const { name, avatar } = req.body;
+  const { name, avatar, email, password } = req.body;
 
-  User.create({ name, avatar })
-    .then((user) => res.status(STATUS_CODES.CREATED).send({ data: user }))
+  bcrypt
+    .hash(password, 10)
+    .then((hashedPassword) =>
+      User.create({ name, avatar, email, password: hashedPassword })
+    )
+    .then((user) => {
+      const userWithoutPassword = user.toObject();
+      delete userWithoutPassword.password;
+      res.status(STATUS_CODES.CREATED).send({ data: userWithoutPassword });
+    })
     .catch((err) => {
       if (err instanceof ValidationError) {
         return res
           .status(STATUS_CODES.BAD_REQUEST)
           .send({ message: err.message });
+      }
+      if (err.code === 11000) {
+        return res.status(409).send({ message: "email already exists" });
       }
       return res
         .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
