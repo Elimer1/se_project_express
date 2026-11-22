@@ -1,9 +1,11 @@
 const { DocumentNotFoundError, CastError, ValidationError } =
   require("mongoose").Error;
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 const User = require("../models/user");
 const { STATUS_CODES, ERROR_MESSAGES } = require("../utils/errors");
+const { JWT_SECRET } = require("../utils/config");
 
 const getUsers = (req, res) => {
   User.find({})
@@ -65,4 +67,26 @@ const getUserById = (req, res) => {
         .send({ message: ERROR_MESSAGES.SERVER_ERROR });
     });
 };
-module.exports = { getUsers, createUser, getUserById };
+
+const login = (req, res) => {
+  const { email, password } = req.body;
+
+  User.findUserByCredentials(email, password)
+    .then((user) =>
+      jwt.sign({ _id: user._id }, JWT_SECRET, { expiresIn: "7d" })
+    )
+    .then((token) => {
+      res.send({ token });
+    })
+    .catch((err) => {
+      if (err.statusCode === 401) {
+        return res.status(401).send({ message: err.message });
+      }
+
+      return res
+        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
+        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
+    });
+};
+
+module.exports = { getUsers, createUser, getUserById, login };
