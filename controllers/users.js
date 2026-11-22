@@ -80,6 +80,18 @@ const getCurrentUser = (req, res) => {
 const login = (req, res) => {
   const { email, password } = req.body;
 
+  if (
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    !password
+  ) {
+    res.status(STATUS_CODES.BAD_REQUEST).send({
+      message: ERROR_MESSAGES.BAD_REQUEST,
+    });
+    return;
+  }
+
   User.findUserByCredentials(email, password)
     .then((user) =>
       jwt.sign({ _id: user._id }, JWT_SECRET, { expiresIn: "7d" })
