@@ -7,16 +7,6 @@ const User = require("../models/user");
 const { STATUS_CODES, ERROR_MESSAGES } = require("../utils/errors");
 const { JWT_SECRET } = require("../utils/config");
 
-const getUsers = (req, res) => {
-  User.find({})
-    .then((users) => res.send({ data: users }))
-    .catch(() => {
-      res
-        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
-        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
-    });
-};
-
 const createUser = (req, res) => {
   const { name, avatar, email, password } = req.body;
 
@@ -41,7 +31,7 @@ const createUser = (req, res) => {
       if (err instanceof ValidationError) {
         return res
           .status(STATUS_CODES.BAD_REQUEST)
-          .send({ message: err.message });
+          .send({ message: ERROR_MESSAGES.BAD_REQUEST });
       }
       if (err.code === 11000) {
         return res
@@ -145,7 +135,6 @@ const updateCurrentUser = (req, res) => {
 };
 
 module.exports = {
-  getUsers,
   createUser,
   getCurrentUser,
   login,
