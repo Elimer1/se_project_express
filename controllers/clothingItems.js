@@ -3,8 +3,11 @@ const { DocumentNotFoundError, CastError, ValidationError } =
 
 const ClothingItem = require("../models/clothingItems");
 const { STATUS_CODES, ERROR_MESSAGES } = require("../utils/errors");
+const BadRequestError = require("../errors/bad-request-err");
+const ForbiddenError = require("../errors/forbidden-err");
+const NotFoundError = require("../errors/not-found-err");
 
-const createItem = (req, res) => {
+const createItem = (req, res, next) => {
   const owner = req.user._id;
   const { name, weather, imageUrl } = req.body;
 
@@ -12,30 +15,21 @@ const createItem = (req, res) => {
     .then((item) => {
       res.status(STATUS_CODES.CREATED).send({ data: item });
     })
-
     .catch((e) => {
       if (e instanceof ValidationError) {
-        return res
-          .status(STATUS_CODES.BAD_REQUEST)
-          .send({ message: ERROR_MESSAGES.BAD_REQUEST });
+        return next(new BadRequestError(ERROR_MESSAGES.BAD_REQUEST));
       }
-      return res
-        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
-        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
+      return next(e);
     });
 };
 
-const getItems = (req, res) => {
+const getItems = (req, res, next) => {
   ClothingItem.find({})
     .then((items) => res.send({ data: items }))
-    .catch(() => {
-      res
-        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
-        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
-    });
+    .catch(next);
 };
 
-const updateItem = (req, res) => {
+const updateItem = (req, res, next) => {
   const { itemId } = req.params;
   const { imageUrl } = req.body;
 
@@ -44,31 +38,25 @@ const updateItem = (req, res) => {
     .then((item) => res.send({ data: item }))
     .catch((e) => {
       if (e instanceof DocumentNotFoundError) {
-        return res
-          .status(STATUS_CODES.NOT_FOUND)
-          .send({ message: ERROR_MESSAGES.NOT_FOUND });
+        return next(new NotFoundError(ERROR_MESSAGES.NOT_FOUND));
       }
       if (e instanceof CastError) {
-        return res
-          .status(STATUS_CODES.BAD_REQUEST)
-          .send({ message: ERROR_MESSAGES.INVALID_ID });
+        return next(new BadRequestError(ERROR_MESSAGES.INVALID_ID));
       }
-      return res
-        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
-        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
+      return next(e);
     });
 };
 
-const deleteItem = (req, res) => {
+const deleteItem = (req, res, next) => {
   const { itemId } = req.params;
 
   ClothingItem.findById(itemId)
     .orFail()
     .then((item) => {
       if (item.owner.toString() !== req.user._id.toString()) {
-        return res.status(STATUS_CODES.FORBIDDEN).send({
-          message: "You cannot delete another user's item",
-        });
+        return next(
+          new ForbiddenError("You cannot delete another user's item")
+        );
       }
       return ClothingItem.findByIdAndDelete(item._id).then(() => {
         res.send({ message: "Item deleted" });
@@ -76,22 +64,16 @@ const deleteItem = (req, res) => {
     })
     .catch((err) => {
       if (err instanceof DocumentNotFoundError) {
-        return res
-          .status(STATUS_CODES.NOT_FOUND)
-          .send({ message: ERROR_MESSAGES.NOT_FOUND });
+        return next(new NotFoundError(ERROR_MESSAGES.NOT_FOUND));
       }
       if (err instanceof CastError) {
-        return res
-          .status(STATUS_CODES.BAD_REQUEST)
-          .send({ message: ERROR_MESSAGES.INVALID_ID });
+        return next(new BadRequestError(ERROR_MESSAGES.INVALID_ID));
       }
-      return res
-        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
-        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
+      return next(err);
     });
 };
 
-const likeItem = (req, res) => {
+const likeItem = (req, res, next) => {
   ClothingItem.findByIdAndUpdate(
     req.params.itemId,
     { $addToSet: { likes: req.user._id } },
@@ -101,22 +83,16 @@ const likeItem = (req, res) => {
     .then((item) => res.send({ data: item }))
     .catch((err) => {
       if (err instanceof DocumentNotFoundError) {
-        return res
-          .status(STATUS_CODES.NOT_FOUND)
-          .send({ message: ERROR_MESSAGES.NOT_FOUND });
+        return next(new NotFoundError(ERROR_MESSAGES.NOT_FOUND));
       }
       if (err instanceof CastError) {
-        return res
-          .status(STATUS_CODES.BAD_REQUEST)
-          .send({ message: ERROR_MESSAGES.INVALID_ID });
+        return next(new BadRequestError(ERROR_MESSAGES.INVALID_ID));
       }
-      return res
-        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
-        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
+      return next(err);
     });
 };
 
-const dislikeItem = (req, res) => {
+const dislikeItem = (req, res, next) => {
   ClothingItem.findByIdAndUpdate(
     req.params.itemId,
     { $pull: { likes: req.user._id } },
@@ -126,18 +102,12 @@ const dislikeItem = (req, res) => {
     .then((item) => res.send({ data: item }))
     .catch((err) => {
       if (err instanceof DocumentNotFoundError) {
-        return res
-          .status(STATUS_CODES.NOT_FOUND)
-          .send({ message: ERROR_MESSAGES.NOT_FOUND });
+        return next(new NotFoundError(ERROR_MESSAGES.NOT_FOUND));
       }
       if (err instanceof CastError) {
-        return res
-          .status(STATUS_CODES.BAD_REQUEST)
-          .send({ message: ERROR_MESSAGES.INVALID_ID });
+        return next(new BadRequestError(ERROR_MESSAGES.INVALID_ID));
       }
-      return res
-        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
-        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
+      return next(err);
     });
 };
 

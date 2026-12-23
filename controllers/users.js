@@ -6,18 +6,19 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/user");
 const { STATUS_CODES, ERROR_MESSAGES } = require("../utils/errors");
 const { JWT_SECRET } = require("../utils/config");
+const BadRequestError = require("../errors/bad-request-err");
+const UnauthorizedError = require("../errors/unauthorized-err");
+const NotFoundError = require("../errors/not-found-err");
+const ConflictError = require("../errors/conflict-err");
 
-const createUser = (req, res) => {
+const createUser = (req, res, next) => {
   const { name, avatar, email, password } = req.body;
 
   if (typeof password !== "string" || password.length === 0) {
-    res.status(STATUS_CODES.BAD_REQUEST).send({
-      message: ERROR_MESSAGES.BAD_REQUEST,
-    });
-    return;
+    return next(new BadRequestError(ERROR_MESSAGES.BAD_REQUEST));
   }
 
-  bcrypt
+  return bcrypt
     .hash(password, 10)
     .then((hashedPassword) =>
       User.create({ name, avatar, email, password: hashedPassword })
@@ -29,22 +30,16 @@ const createUser = (req, res) => {
     })
     .catch((err) => {
       if (err instanceof ValidationError) {
-        return res
-          .status(STATUS_CODES.BAD_REQUEST)
-          .send({ message: ERROR_MESSAGES.BAD_REQUEST });
+        return next(new BadRequestError(ERROR_MESSAGES.BAD_REQUEST));
       }
       if (err.code === 11000) {
-        return res
-          .status(STATUS_CODES.CONFLICT)
-          .send({ message: "email already exists" });
+        return next(new ConflictError("email already exists"));
       }
-      return res
-        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
-        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
+      return next(err);
     });
 };
 
-const getCurrentUser = (req, res) => {
+const getCurrentUser = (req, res, next) => {
   const { _id } = req.user;
 
   User.findById(_id)
@@ -52,22 +47,16 @@ const getCurrentUser = (req, res) => {
     .then((user) => res.send(user))
     .catch((err) => {
       if (err instanceof DocumentNotFoundError) {
-        return res
-          .status(STATUS_CODES.NOT_FOUND)
-          .send({ message: ERROR_MESSAGES.NOT_FOUND });
+        return next(new NotFoundError(ERROR_MESSAGES.NOT_FOUND));
       }
       if (err instanceof CastError) {
-        return res
-          .status(STATUS_CODES.BAD_REQUEST)
-          .send({ message: ERROR_MESSAGES.INVALID_ID });
+        return next(new BadRequestError(ERROR_MESSAGES.INVALID_ID));
       }
-      return res
-        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
-        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
+      return next(err);
     });
 };
 
-const login = (req, res) => {
+const login = (req, res, next) => {
   const { email, password } = req.body;
 
   if (
@@ -76,13 +65,10 @@ const login = (req, res) => {
     typeof password !== "string" ||
     !password
   ) {
-    res.status(STATUS_CODES.BAD_REQUEST).send({
-      message: ERROR_MESSAGES.BAD_REQUEST,
-    });
-    return;
+    return next(new BadRequestError(ERROR_MESSAGES.BAD_REQUEST));
   }
 
-  User.findUserByCredentials(email, password)
+  return User.findUserByCredentials(email, password)
     .then((user) =>
       jwt.sign({ _id: user._id }, JWT_SECRET, { expiresIn: "7d" })
     )
@@ -91,18 +77,13 @@ const login = (req, res) => {
     })
     .catch((err) => {
       if (err.statusCode === STATUS_CODES.UNAUTHORIZED) {
-        return res
-          .status(STATUS_CODES.UNAUTHORIZED)
-          .send({ message: err.message });
+        return next(new UnauthorizedError(err.message));
       }
-
-      return res
-        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
-        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
+      return next(err);
     });
 };
 
-const updateCurrentUser = (req, res) => {
+const updateCurrentUser = (req, res, next) => {
   const { _id } = req.user;
   const { name, avatar } = req.body;
 
@@ -117,20 +98,12 @@ const updateCurrentUser = (req, res) => {
     })
     .catch((err) => {
       if (err instanceof DocumentNotFoundError) {
-        return res
-          .status(STATUS_CODES.NOT_FOUND)
-          .send({ message: ERROR_MESSAGES.NOT_FOUND });
+        return next(new NotFoundError(ERROR_MESSAGES.NOT_FOUND));
       }
-
       if (err instanceof CastError || err instanceof ValidationError) {
-        return res
-          .status(STATUS_CODES.BAD_REQUEST)
-          .send({ message: ERROR_MESSAGES.BAD_REQUEST });
+        return next(new BadRequestError(ERROR_MESSAGES.BAD_REQUEST));
       }
-
-      return res
-        .status(STATUS_CODES.INTERNAL_SERVER_ERROR)
-        .send({ message: ERROR_MESSAGES.SERVER_ERROR });
+      return next(err);
     });
 };
 
