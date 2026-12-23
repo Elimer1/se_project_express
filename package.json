@@ -20,11 +20,12 @@
   "homepage": "https://github.com/Elimer1/se_project_express#readme",
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "celebrate": "^16.0.0",
     "cors": "^2.8.6",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.18.0",
-    "validator": "^13.15.15"
+    "validator": "^13.15.35"
   },
   "devDependencies": {
     "eslint": "^8.57.1",
