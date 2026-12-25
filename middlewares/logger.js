@@ -30,7 +30,11 @@ const errorLogger = expressWinston.errorLogger({
   requestWhitelist,
   msg: requestMessage,
   exceptionToMeta: (err) => ({
-    error: { name: err.name, type: err.type, statusCode: err.statusCode },
+    error: {
+      name: err.name,
+      type: err.type,
+      statusCode: err.statusCode || err.status,
+    },
   }),
   transports: [
     new winston.transports.File({
