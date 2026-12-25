@@ -1,3 +1,5 @@
-const JWT_SECRET = "development-secret-key";
+const { JWT_SECRET = "development-secret-key" } = process.env;
 
-module.exports = { JWT_SECRET };
+module.exports = {
+  JWT_SECRET,
+};
