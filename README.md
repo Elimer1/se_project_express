@@ -69,6 +69,12 @@ npm run lint
 
 The server runs on `http://localhost:3001` by default and requires a running local MongoDB instance.
 
+## Deployment
+
+- [Deployed WTWR application](https://elim-wtwr.chickenkiller.com)
+- [Deployed backend API](https://api.elim-wtwr.chickenkiller.com)
+- [Frontend GitHub repository](https://github.com/Elimer1/se_project_react)
+
 ## Screenshots and Demo
 
 Screenshots and a demonstration video can be added to showcase the API functionality.
