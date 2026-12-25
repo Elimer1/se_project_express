@@ -1,11 +1,20 @@
+const { isCelebrateError } = require("celebrate");
+const { ERROR_MESSAGES, STATUS_CODES } = require("../utils/errors");
+
 const errorHandler = (err, req, res, next) => {
-  console.error(err);
-  const status = err.statusCode || 500;
+  const status = isCelebrateError(err)
+    ? STATUS_CODES.BAD_REQUEST
+    : err.statusCode || STATUS_CODES.INTERNAL_SERVER_ERROR;
   const message =
-    status === 500
-      ? "An error occurred on the server"
-      : err.message || "Internal server error";
-  res.status(status).json({ message });
+    err.type === "entity.parse.failed"
+      ? ERROR_MESSAGES.BAD_REQUEST
+      : err.message;
+  res.status(status).json({
+    message:
+      status === STATUS_CODES.INTERNAL_SERVER_ERROR
+        ? ERROR_MESSAGES.SERVER_ERROR
+        : message,
+  });
 };
 
 module.exports = errorHandler;
